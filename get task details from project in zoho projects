@@ -1,0 +1,64 @@
+//
+//get task details from project in zoho projects
+portals_url = "https://projectsapi.zoho.com/restapi/portals/";
+portals_response = invokeurl
+[
+    url: portals_url
+    type: GET
+    connection: "zoho_projects"
+];
+
+portal_id = "";
+if(portals_response.get("portals") != null && portals_response.get("portals").size() > 0)
+{
+    portal_id = portals_response.get("portals").get(0).get("id");
+    info "Portal ID: " + portal_id;
+}
+
+// Get all tasks for the specified project
+tasks_url = "https://projectsapi.zoho.com/restapi/portal/" + portal_id + "/projects/" + project_id + "/tasks/";
+tasks_response = invokeurl
+[
+    url: tasks_url
+    type: GET
+    connection: "zoho_projects"
+];
+
+info "=== PROJECT TASKS ===";
+info tasks_response;
+
+// Loop through each task and display details
+if(tasks_response.get("tasks") != null && tasks_response.get("tasks").size() > 0)
+{
+    tasks_list = tasks_response.get("tasks");
+    info "Total Tasks: " + tasks_list.size();
+    
+    for each task in tasks_list
+    {
+        info "=== TASK DETAILS ===";
+        info "Task ID: " + task.get("id");
+        info "Task Name: " + task.get("name");
+        info "Status: " + task.get("status").get("name");
+        info "Priority: " + task.get("priority");
+        info "Start Date: " + task.get("start_date");
+        info "End Date: " + task.get("end_date");
+        info "Percent Complete: " + task.get("percent_complete");
+        info "Created By: " + task.get("created_by");
+        info "Created Time: " + task.get("created_time");
+        
+        // Get task owner/assignee details if available
+        if(task.get("details") != null)
+        {
+            details = task.get("details");
+            info "Owners: " + details.get("owners");
+        }
+        
+        info "-------------------";
+    }
+}
+else
+{
+    info "No tasks found for this project.";
+}
+
+return "success";
